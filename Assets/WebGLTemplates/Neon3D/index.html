@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23020624'/><circle cx='32' cy='32' r='20' fill='%2300e5ff'/><rect x='12' y='35' width='40' height='3' fill='%23020624'/><rect x='12' y='42' width='40' height='4' fill='%23020624'/></svg>" />
+  <title>Neon Rush 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #020624;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      -webkit-user-select: none; user-select: none;
+    }
+    #unity-container {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 38%, #0a1f66 0%, #020624 72%);
+    }
+    #unity-canvas {
+      width: 100%; height: 100%; display: block;
+      background: #020624;
+    }
+    #loading-overlay {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(circle at 50% 35%, #0c226e 0%, #020624 75%);
+      color: #38f3ff; z-index: 20; transition: opacity 0.35s ease;
+    }
+    #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .title {
+      font-size: clamp(28px, 6vw, 48px); font-weight: 900; letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #38f3ff, #ff2ee6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(56, 243, 255, 0.5));
+    }
+    .bar-wrap {
+      width: min(320px, 72vw); height: 8px; border-radius: 99px;
+      background: rgba(56, 243, 255, 0.15);
+      border: 1px solid rgba(56, 243, 255, 0.45);
+      overflow: hidden;
+    }
+    #bar-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #00e5ff, #ff2ee6);
+      box-shadow: 0 0 14px #00e5ff;
+      transition: width 0.15s ease;
+    }
+    #load-txt { font-size: 13px; letter-spacing: 0.18em; color: rgba(200, 240, 255, 0.8); }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+  </div>
+  <div id="loading-overlay">
+    <div class="title">NEON RUSH 3D</div>
+    <div class="bar-wrap"><div id="bar-fill"></div></div>
+    <div id="load-txt">LOADING 0%</div>
+  </div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const overlay = document.querySelector("#loading-overlay");
+    const barFill = document.querySelector("#bar-fill");
+    const loadTxt = document.querySelector("#load-txt");
+    const config = {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      matchWebGLToCanvasSize: true,
+    };
+    createUnityInstance(canvas, config, (progress) => {
+      const pct = Math.round(progress * 100);
+      barFill.style.width = pct + "%";
+      loadTxt.textContent = "LOADING " + pct + "%";
+    }).then((unityInstance) => {
+      window.unityInstance = unityInstance;
+      overlay.classList.add("hidden");
+      setTimeout(() => overlay.remove(), 400);
+    }).catch((err) => {
+      loadTxt.textContent = "LOAD ERROR: " + err;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
