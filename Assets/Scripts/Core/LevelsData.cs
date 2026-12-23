@@ -2,42 +2,72 @@ using UnityEngine;
 
 namespace NeonRush3D
 {
+    public enum LevelGoalType
+    {
+        Distance = 0,
+        Coins = 1,
+        Survive = 2,
+        TimeTrial = 3,
+        BeatBot = 4
+    }
+
+    public enum BotDifficulty
+    {
+        Easy = 0,
+        Normal = 1,
+        Hard = 2
+    }
+
     public struct LevelDef
     {
         public int number;
         public string nameEn;
         public string nameAr;
-        public int targetDistance;
+        public LevelGoalType goalType;
+        public float target;        // meters (Distance/TimeTrial/BeatBot), coins (Coins), seconds (Survive)
+        public float timeLimit;     // TimeTrial limit in seconds
+        public BotDifficulty botDiff;
+        public int rewardCoins;
         public float startSpeed;
         public float maxSpeed;
         public float roadHalfWidth;
         public float curveIntensity;
-        public int coinsForTwoStars;
-        public int coinsForThreeStars;
     }
 
+    /// Exact 10-level progression ported from Neon Rush (all 5 goal types + rewards + stars by lives left).
     public static class LevelsData
     {
         public static readonly LevelDef[] Levels = new LevelDef[]
         {
-            new LevelDef { number = 1,  nameEn = "NEON DAWN",      nameAr = "فجر النيون",       targetDistance = 450,  startSpeed = 42f, maxSpeed = 54f, roadHalfWidth = 7.4f, curveIntensity = 0.55f, coinsForTwoStars = 8,  coinsForThreeStars = 14 },
-            new LevelDef { number = 2,  nameEn = "PALM BOULEVARD", nameAr = "شارع النخيل",      targetDistance = 600,  startSpeed = 46f, maxSpeed = 60f, roadHalfWidth = 7.2f, curveIntensity = 0.68f, coinsForTwoStars = 10, coinsForThreeStars = 18 },
-            new LevelDef { number = 3,  nameEn = "CYAN HORIZON",   nameAr = "الأفق السماوي",    targetDistance = 750,  startSpeed = 50f, maxSpeed = 66f, roadHalfWidth = 7.0f, curveIntensity = 0.78f, coinsForTwoStars = 12, coinsForThreeStars = 22 },
-            new LevelDef { number = 4,  nameEn = "OUTRUN BEND",    nameAr = "منعطف السرعة",     targetDistance = 900,  startSpeed = 53f, maxSpeed = 70f, roadHalfWidth = 6.8f, curveIntensity = 0.88f, coinsForTwoStars = 14, coinsForThreeStars = 25 },
-            new LevelDef { number = 5,  nameEn = "WET ASPHALT",    nameAr = "الإسفلت المبلل",   targetDistance = 1050, startSpeed = 56f, maxSpeed = 74f, roadHalfWidth = 6.6f, curveIntensity = 0.96f, coinsForTwoStars = 16, coinsForThreeStars = 28 },
-            new LevelDef { number = 6,  nameEn = "MAGENTA RIDGE",  nameAr = "قمة الماجنتا",     targetDistance = 1200, startSpeed = 59f, maxSpeed = 78f, roadHalfWidth = 6.4f, curveIntensity = 1.05f, coinsForTwoStars = 18, coinsForThreeStars = 32 },
-            new LevelDef { number = 7,  nameEn = "MIDNIGHT DRIFT", nameAr = "انجراف منتصف الليل", targetDistance = 1350, startSpeed = 62f, maxSpeed = 82f, roadHalfWidth = 6.2f, curveIntensity = 1.12f, coinsForTwoStars = 20, coinsForThreeStars = 35 },
-            new LevelDef { number = 8,  nameEn = "LASER SLALOM",   nameAr = "تعرج الليزر",      targetDistance = 1500, startSpeed = 65f, maxSpeed = 86f, roadHalfWidth = 6.0f, curveIntensity = 1.20f, coinsForTwoStars = 22, coinsForThreeStars = 38 },
-            new LevelDef { number = 9,  nameEn = "SYNTH OVERDRIVE",nameAr = "أقصى سرعة",        targetDistance = 1700, startSpeed = 68f, maxSpeed = 90f, roadHalfWidth = 5.9f, curveIntensity = 1.26f, coinsForTwoStars = 25, coinsForThreeStars = 42 },
-            new LevelDef { number = 10, nameEn = "HYPER HIGHWAY",  nameAr = "الطريق الفائق",    targetDistance = 1900, startSpeed = 71f, maxSpeed = 94f, roadHalfWidth = 5.7f, curveIntensity = 1.32f, coinsForTwoStars = 28, coinsForThreeStars = 46 },
-            new LevelDef { number = 11, nameEn = "CYBER APEX",     nameAr = "ذروة السايبر",     targetDistance = 2150, startSpeed = 74f, maxSpeed = 98f, roadHalfWidth = 5.6f, curveIntensity = 1.38f, coinsForTwoStars = 30, coinsForThreeStars = 50 },
-            new LevelDef { number = 12, nameEn = "SOLAR ECLIPSE",  nameAr = "كسوف الشمس",       targetDistance = 2400, startSpeed = 77f, maxSpeed = 104f,roadHalfWidth = 5.5f, curveIntensity = 1.45f, coinsForTwoStars = 34, coinsForThreeStars = 56 },
+            new LevelDef { number = 1,  nameEn = "FIRST LIGHT",       nameAr = "الضوء الأول",     goalType = LevelGoalType.Distance,  target = 150,  timeLimit = 0,  botDiff = BotDifficulty.Easy,   rewardCoins = 30,  startSpeed = 42f, maxSpeed = 54f, roadHalfWidth = 7.4f, curveIntensity = 0.55f },
+            new LevelDef { number = 2,  nameEn = "COIN ROOKIE",       nameAr = "جامع العملات",    goalType = LevelGoalType.Coins,     target = 15,   timeLimit = 0,  botDiff = BotDifficulty.Easy,   rewardCoins = 40,  startSpeed = 45f, maxSpeed = 58f, roadHalfWidth = 7.2f, curveIntensity = 0.65f },
+            new LevelDef { number = 3,  nameEn = "HOLD THE LINE",     nameAr = "ثبات المسار",     goalType = LevelGoalType.Survive,   target = 45,   timeLimit = 0,  botDiff = BotDifficulty.Easy,   rewardCoins = 50,  startSpeed = 48f, maxSpeed = 64f, roadHalfWidth = 7.0f, curveIntensity = 0.78f },
+            new LevelDef { number = 4,  nameEn = "LONG HAUL",         nameAr = "المسافة الطويلة", goalType = LevelGoalType.Distance,  target = 400,  timeLimit = 0,  botDiff = BotDifficulty.Easy,   rewardCoins = 60,  startSpeed = 52f, maxSpeed = 70f, roadHalfWidth = 6.8f, curveIntensity = 0.88f },
+            new LevelDef { number = 5,  nameEn = "EASY RIVAL",        nameAr = "منافس سهل",       goalType = LevelGoalType.BeatBot,   target = 500,  timeLimit = 0,  botDiff = BotDifficulty.Easy,   rewardCoins = 70,  startSpeed = 54f, maxSpeed = 72f, roadHalfWidth = 6.8f, curveIntensity = 0.90f },
+            new LevelDef { number = 6,  nameEn = "GOLD RUSH",         nameAr = "حمى الذهب",       goalType = LevelGoalType.Coins,     target = 50,   timeLimit = 0,  botDiff = BotDifficulty.Normal, rewardCoins = 80,  startSpeed = 56f, maxSpeed = 76f, roadHalfWidth = 6.6f, curveIntensity = 0.96f },
+            new LevelDef { number = 7,  nameEn = "AGAINST THE CLOCK", nameAr = "سباق الزمن",      goalType = LevelGoalType.TimeTrial, target = 420,  timeLimit = 60, botDiff = BotDifficulty.Normal, rewardCoins = 90,  startSpeed = 58f, maxSpeed = 80f, roadHalfWidth = 6.5f, curveIntensity = 1.04f },
+            new LevelDef { number = 8,  nameEn = "IRON NERVE",        nameAr = "أعصاب فولاذية",   goalType = LevelGoalType.Survive,   target = 100,  timeLimit = 0,  botDiff = BotDifficulty.Normal, rewardCoins = 110, startSpeed = 62f, maxSpeed = 84f, roadHalfWidth = 6.2f, curveIntensity = 1.12f },
+            new LevelDef { number = 9,  nameEn = "STREET RIVAL",      nameAr = "منافس الشارع",    goalType = LevelGoalType.BeatBot,   target = 900,  timeLimit = 0,  botDiff = BotDifficulty.Normal, rewardCoins = 130, startSpeed = 64f, maxSpeed = 88f, roadHalfWidth = 6.1f, curveIntensity = 1.18f },
+            new LevelDef { number = 10, nameEn = "NEON MARATHON",     nameAr = "ماراثون النيون",  goalType = LevelGoalType.Distance,  target = 1200, timeLimit = 0,  botDiff = BotDifficulty.Hard,   rewardCoins = 150, startSpeed = 68f, maxSpeed = 96f, roadHalfWidth = 5.9f, curveIntensity = 1.28f },
         };
 
-        public static LevelDef Get(int number)
+        public static LevelDef Get(int number) => Levels[Mathf.Clamp(number - 1, 0, Levels.Length - 1)];
+
+        public static string GoalSummary(LevelDef def)
         {
-            int idx = Mathf.Clamp(number - 1, 0, Levels.Length - 1);
-            return Levels[idx];
+            switch (def.goalType)
+            {
+                case LevelGoalType.Coins:
+                    return Loc.IsArabic ? Loc.Format($"اجمع {(int)def.target} عملة") : $"COLLECT {(int)def.target} COINS";
+                case LevelGoalType.Survive:
+                    return Loc.IsArabic ? Loc.Format($"ابقَ {(int)def.target} ثانية") : $"SURVIVE {(int)def.target}s";
+                case LevelGoalType.TimeTrial:
+                    return Loc.IsArabic ? Loc.Format($"{(int)def.target}m خلال {(int)def.timeLimit}ث") : $"{(int)def.target}m IN {(int)def.timeLimit}s";
+                case LevelGoalType.BeatBot:
+                    return Loc.IsArabic ? Loc.Format($"اهزم المنافس {(int)def.target}m") : $"BEAT RIVAL {(int)def.target}m";
+                default:
+                    return Loc.IsArabic ? Loc.Format($"الوصول إلى {(int)def.target}m") : $"REACH {(int)def.target}m";
+            }
         }
     }
 }

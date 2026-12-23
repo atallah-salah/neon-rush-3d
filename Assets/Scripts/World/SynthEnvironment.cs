@@ -10,6 +10,8 @@ namespace NeonRush3D
         private RoadTrack3D _road;
         private Transform _skyDome;
         private Transform _sunQuad;
+        private Material _skyMat;
+        private Material _sunMat;
 
         // Palms
         private const int PalmPairs = 22;
@@ -34,7 +36,34 @@ namespace NeonRush3D
             BuildSkyAndSun();
             BuildPalmAssets();
             BuildMountainAssets();
+            ApplyTheme(ShopData.GetTheme(SaveData.SelectedTheme));
             ResetAround(0f);
+        }
+
+        public void ApplyTheme(WorldThemeDef theme)
+        {
+            if (_skyMat != null)
+            {
+                _skyMat.SetColor("_ZenithColor", theme.skyZenith);
+                _skyMat.SetColor("_HorizonColor", theme.skyHorizon);
+            }
+            if (_sunMat != null)
+            {
+                _sunMat.SetColor("_TopColor", theme.sunTop);
+                _sunMat.SetColor("_BottomColor", theme.sunBottom);
+                _sunMat.SetColor("_HaloColor", theme.sunTop);
+            }
+            if (_mountainMat != null)
+            {
+                _mountainMat.SetColor("_WireColor", theme.mountainWire);
+                _mountainMat.SetColor("_FogColor", theme.fogColor);
+            }
+            if (_palmMat != null)
+            {
+                _palmMat.SetColor("_WireColor", theme.palmWire);
+                _palmMat.SetColor("_FogColor", theme.fogColor);
+            }
+            if (_road != null) _road.ApplyTheme(theme);
         }
 
         public void ResetAround(float carZ)
@@ -119,13 +148,13 @@ namespace NeonRush3D
         private void BuildSkyAndSun()
         {
             var skyShader = Resources.Load<Shader>("Shaders/SynthSky") ?? Shader.Find("NeonRush3D/SynthSky");
-            var skyMat = new Material(skyShader);
+            _skyMat = new Material(skyShader); var skyMat = _skyMat;
             var skyGo = MeshUtil.CreateMeshObj("SynthSkyDome", MeshUtil.Sphere, skyMat, transform);
             skyGo.transform.localScale = Vector3.one * 720f;
             _skyDome = skyGo.transform;
 
             var sunShader = Resources.Load<Shader>("Shaders/SynthSun") ?? Shader.Find("NeonRush3D/SynthSun");
-            var sunMat = new Material(sunShader);
+            _sunMat = new Material(sunShader); var sunMat = _sunMat;
             var sunGo = MeshUtil.CreateMeshObj("SynthHorizonSun", MeshUtil.Quad, sunMat, transform);
             sunGo.transform.localScale = new Vector3(118f, 118f, 1f);
             _sunQuad = sunGo.transform;

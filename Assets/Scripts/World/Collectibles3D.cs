@@ -8,7 +8,8 @@ namespace NeonRush3D
         None = 0,
         Shield = 1,
         Magnet = 2,
-        SlowMo = 3
+        SlowMo = 3,
+        DoubleScore = 4
     }
 
     /// Glowing 3D spinning coins placed along racing lines + 3D neon pickups (Shield, Magnet, Slow-Mo).
@@ -42,6 +43,7 @@ namespace NeonRush3D
         private Material _shieldMat;
         private Material _magnetMat;
         private Material _slowMat;
+        private Material _doubleMat;
 
         private float _nextCoinClusterZ;
         private float _nextPickupZ;
@@ -68,9 +70,14 @@ namespace NeonRush3D
             _magnetMat.SetFloat("_Emissive", 0.65f);
 
             _slowMat = new Material(carShader);
-            _slowMat.SetColor("_BodyColor", new Color(0.35f, 1.0f, 0.45f, 1f));
-            _slowMat.SetColor("_RimColor", new Color(0.8f, 1.0f, 0.7f, 1f));
+            _slowMat.SetColor("_BodyColor", new Color(0.68f, 0.35f, 1.0f, 1f));
+            _slowMat.SetColor("_RimColor", new Color(0.88f, 0.65f, 1.0f, 1f));
             _slowMat.SetFloat("_Emissive", 0.65f);
+
+            _doubleMat = new Material(carShader);
+            _doubleMat.SetColor("_BodyColor", new Color(1.0f, 0.84f, 0.16f, 1f));
+            _doubleMat.SetColor("_RimColor", new Color(1.0f, 0.96f, 0.65f, 1f));
+            _doubleMat.SetFloat("_Emissive", 0.75f);
 
             // Pool 36 coins
             for (int i = 0; i < 36; i++)
@@ -215,7 +222,7 @@ namespace NeonRush3D
             while (_nextPickupZ < carZ + 220f)
             {
                 float laneU = Random.Range(-0.48f, 0.48f);
-                PickupKind kind = (PickupKind)Random.Range(1, 4);
+                PickupKind kind = (PickupKind)Random.Range(1, 5);
                 SpawnPickup(_nextPickupZ, laneU, kind);
                 _nextPickupZ += Random.Range(115f, 165f);
             }
@@ -250,7 +257,7 @@ namespace NeonRush3D
                 p.z = z;
                 p.u = u;
                 p.kind = kind;
-                p.mr.sharedMaterial = kind == PickupKind.Shield ? _shieldMat : (kind == PickupKind.Magnet ? _magnetMat : _slowMat);
+                p.mr.sharedMaterial = kind == PickupKind.Shield ? _shieldMat : (kind == PickupKind.Magnet ? _magnetMat : (kind == PickupKind.DoubleScore ? _doubleMat : _slowMat));
                 float cx = _road.GetCenterX(z);
                 float hw = _road.GetHalfWidth(z);
                 p.tr.position = new Vector3(cx + u * hw, 1.15f, z);

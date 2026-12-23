@@ -14,6 +14,9 @@ namespace NeonRush3D
         private Material _glowMat;
         private GameObject _shieldBubble;
         private Transform _visualRoot;
+        private TrailRenderer _trailL, _trailR;
+        private Material _trailMat;
+        private int _trailIdx;
 
         // Crash spark pool
         private struct Spark { public Transform tr; public Vector3 vel; public float life; public float maxLife; }
@@ -52,7 +55,9 @@ namespace NeonRush3D
             BuildCarGeometry();
             BuildShieldBubble();
             BuildSparkPool();
+            BuildNeonTrails();
             ApplySkin(SaveData.SelectedSkin);
+            ApplyTrail(SaveData.SelectedTrail);
         }
 
         public void ApplySkin(int skinIndex)
@@ -82,6 +87,58 @@ namespace NeonRush3D
             if (_visualRoot != null) _visualRoot.gameObject.SetActive(visible);
         }
 
+        public void ClearTrails()
+        {
+            if (_trailL != null) _trailL.Clear();
+            if (_trailR != null) _trailR.Clear();
+        }
+
+        public void ApplyTrail(int trailIndex)
+        {
+            _trailIdx = trailIndex;
+            if (_trailL == null || _trailR == null) return;
+            var def = ShopData.GetTrail(trailIndex);
+            Color head = def.autoCarColor ? CurrentTaillightColor : def.headColor;
+            Color tail = def.autoCarColor ? new Color(CurrentTaillightColor.r, CurrentTaillightColor.g * 0.4f, CurrentTaillightColor.b, 0f) : new Color(def.tailColor.r, def.tailColor.g, def.tailColor.b, 0f);
+            SetTrailGradient(head, tail);
+        }
+
+        private void SetTrailGradient(Color head, Color tail)
+        {
+            var g = new Gradient();
+            g.SetKeys(
+                new[] { new GradientColorKey(head, 0f), new GradientColorKey(tail, 1f) },
+                new[] { new GradientAlphaKey(0.85f, 0f), new GradientAlphaKey(0f, 1f) }
+            );
+            _trailL.colorGradient = g;
+            _trailR.colorGradient = g;
+        }
+
+        private void BuildNeonTrails()
+        {
+            var glowShader = Resources.Load<Shader>("Shaders/SynthGlow") ?? Shader.Find("NeonRush3D/SynthGlow");
+            _trailMat = new Material(glowShader);
+            _trailMat.SetColor("_Color", Color.white);
+            _trailMat.SetFloat("_Intensity", 1.35f);
+            _trailMat.SetFloat("_Softness", 0.9f);
+            _trailL = MakeTrail("TrailL", new Vector3(-0.78f, 0.32f, -2.35f));
+            _trailR = MakeTrail("TrailR", new Vector3( 0.78f, 0.32f, -2.35f));
+        }
+
+        private TrailRenderer MakeTrail(string name, Vector3 localPos)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_visualRoot, false);
+            go.transform.localPosition = localPos;
+            var tr = go.AddComponent<TrailRenderer>();
+            tr.time = 0.28f;
+            tr.startWidth = 0.26f;
+            tr.endWidth = 0.02f;
+            tr.minVertexDistance = 0.35f;
+            tr.sharedMaterial = _trailMat;
+            return tr;
+        }
+
         public void TriggerCrashSparks()
         {
             for (int i = 0; i < _sparks.Count; i++)
@@ -100,6 +157,12 @@ namespace NeonRush3D
         {
             if (_shieldBubble != null && _shieldBubble.activeSelf)
                 _shieldBubble.transform.Rotate(0f, 65f * Time.deltaTime, 0f);
+
+            if (_trailL != null && ShopData.GetTrail(_trailIdx).rainbow)
+            {
+                Color c = Color.HSVToRGB(Mathf.Repeat(Time.time * 0.65f, 1f), 0.95f, 1f);
+                SetTrailGradient(c, new Color(c.r, c.g, c.b, 0f));
+            }
 
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < _sparks.Count; i++)

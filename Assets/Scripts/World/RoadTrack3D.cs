@@ -41,6 +41,22 @@ namespace NeonRush3D
 
         public Material RoadMaterial => _roadMat;
 
+        public void ApplyTheme(WorldThemeDef theme)
+        {
+            if (_roadMat != null)
+            {
+                _roadMat.SetColor("_WetColor", theme.roadWet);
+                _roadMat.SetColor("_CurbColor", theme.curbCyan);
+                _roadMat.SetColor("_PalmReflectColor", theme.palmWire);
+                _roadMat.SetColor("_FogColor", theme.fogColor);
+            }
+            if (_curbMat != null)
+            {
+                _curbMat.SetColor("_WireColor", theme.curbCyan);
+                _curbMat.SetColor("_FogColor", theme.fogColor);
+            }
+        }
+
         public void Initialize()
         {
             var roadShader = Resources.Load<Shader>("Shaders/SynthWetRoad") ?? Shader.Find("NeonRush3D/SynthWetRoad");
