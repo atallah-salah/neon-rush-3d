@@ -52,7 +52,7 @@ namespace NeonRush3D
             }
             if (_curbMat != null)
             {
-                _curbMat.SetColor("_WireColor", theme.curbCyan);
+                _curbMat.SetColor("_WireColor", theme.curbCyan * 0.32f);
                 _curbMat.SetColor("_FogColor", theme.fogColor);
             }
         }
@@ -64,11 +64,12 @@ namespace NeonRush3D
 
             var wireShader = Resources.Load<Shader>("Shaders/SynthWireframe") ?? Shader.Find("NeonRush3D/SynthWireframe");
             _curbMat = new Material(wireShader);
-            _curbMat.SetColor("_FillColor", new Color(0.02f, 0.25f, 0.55f, 1f));
-            _curbMat.SetColor("_WireColor", new Color(0.18f, 0.94f, 1.0f, 1f));
-            _curbMat.SetFloat("_WireWidth", 1.8f);
-            _curbMat.SetFloat("_HaloWidth", 4.5f);
-            _curbMat.SetFloat("_HaloIntensity", 0.7f);
+            _curbMat.SetColor("_FillColor", new Color(0.025f, 0.04f, 0.11f, 1f));
+            _curbMat.SetColor("_WireColor", new Color(0.04f, 0.28f, 0.58f, 1f));
+            _curbMat.SetColor("_WireColorBottom", new Color(0.02f, 0.10f, 0.28f, 1f));
+            _curbMat.SetFloat("_WireWidth", 0.65f);
+            _curbMat.SetFloat("_HaloWidth", 1.8f);
+            _curbMat.SetFloat("_HaloIntensity", 0.10f);
 
             var roadGo = new GameObject("WetHighwayMesh");
             roadGo.transform.SetParent(transform, false);
@@ -210,8 +211,8 @@ namespace NeonRush3D
 
             // Build raised 3D glowing cyan curb rails along both edges
             int ci = 0;
-            const float curbW = 0.42f;
-            const float curbH = 0.24f;
+            const float curbW = 0.34f;
+            const float curbH = 0.18f;
             for (int s = 0; s < VisibleSegments; s++)
             {
                 int r0 = s * 2;

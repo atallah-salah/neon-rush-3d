@@ -26,9 +26,9 @@ namespace NeonRush3D
 
         public void SnapTo(Vector3 carPos, float roadAheadX)
         {
-            _smoothPos = new Vector3(carPos.x, 4.15f, carPos.z - 10.2f);
+            _smoothPos = new Vector3(carPos.x, 3.35f, carPos.z - 8.9f);
             transform.position = _smoothPos;
-            transform.LookAt(new Vector3(roadAheadX, 2.30f, carPos.z + 40f));
+            transform.LookAt(new Vector3(roadAheadX, 2.65f, carPos.z + 46f));
             _currentRoll = 0f;
             _initialized = true;
         }
@@ -48,15 +48,15 @@ namespace NeonRush3D
             // Adapt FOV slightly for portrait viewports so all 4 lanes + palms stay visible
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 1.77f;
             float portraitBoost = aspect < 1.0f ? Mathf.Lerp(14f, 0f, Mathf.InverseLerp(0.5f, 1.0f, aspect)) : 0f;
-            float targetFov = 58f + speedNorm * 9f + portraitBoost;
+            float targetFov = 55f + speedNorm * 8f + portraitBoost;
             _currentFov = Mathf.Lerp(_currentFov, targetFov, 1f - Mathf.Exp(-6f * dt));
             if (_cam != null) _cam.fieldOfView = _currentFov;
 
             bool isMenu = GameManager3D.Instance != null && GameManager3D.Instance.State == GameState.Menu;
             Vector3 desiredPos = new Vector3(
                 Mathf.Lerp(carPos.x, roadAheadX, 0.12f),
-                isMenu ? 4.45f : 4.15f,
-                carPos.z - (isMenu ? 11.4f : 10.2f)
+                isMenu ? 3.85f : 3.35f,
+                carPos.z - (isMenu ? 10.4f : 8.9f)
             );
 
             _smoothPos.x = Mathf.Lerp(_smoothPos.x, desiredPos.x, 1f - Mathf.Exp(-10f * dt));
@@ -75,8 +75,8 @@ namespace NeonRush3D
 
             Vector3 lookTarget = new Vector3(
                 Mathf.Lerp(carPos.x, roadAheadX, 0.42f),
-                isMenu ? 1.55f : 2.30f,
-                carPos.z + 40f
+                isMenu ? 1.85f : 2.65f,
+                carPos.z + 46f
             );
             transform.LookAt(lookTarget);
 

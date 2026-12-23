@@ -2,9 +2,9 @@ Shader "NeonRush3D/SynthSky"
 {
     Properties
     {
-        _ZenithColor ("Zenith Color", Color) = (0.01, 0.03, 0.16, 1)
-        _MidColor ("Mid Sky Color", Color) = (0.03, 0.09, 0.34, 1)
-        _HorizonColor ("Horizon Color", Color) = (0.06, 0.22, 0.56, 1)
+        _ZenithColor ("Zenith Color", Color) = (0.01, 0.035, 0.19, 1)
+        _MidColor ("Mid Sky Color", Color) = (0.03, 0.10, 0.39, 1)
+        _HorizonColor ("Horizon Color", Color) = (0.07, 0.24, 0.62, 1)
     }
     SubShader
     {
@@ -22,9 +22,7 @@ Shader "NeonRush3D/SynthSky"
             struct appdata { float4 vertex : POSITION; };
             struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
 
-            fixed4 _ZenithColor;
-            fixed4 _MidColor;
-            fixed4 _HorizonColor;
+            fixed4 _ZenithColor, _MidColor, _HorizonColor;
 
             float hash31(float3 p)
             {
@@ -46,26 +44,25 @@ Shader "NeonRush3D/SynthSky"
                 float3 d = normalize(i.dir);
                 float h = saturate(d.y);
 
-                float3 col = lerp(_HorizonColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.26, h));
-                col = lerp(col, _ZenithColor.rgb, smoothstep(0.22, 0.78, h));
+                float3 col = lerp(_HorizonColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.24, h));
+                col = lerp(col, _ZenithColor.rgb, smoothstep(0.20, 0.72, h));
 
-                float hGlow = exp(-abs(d.y) * 9.0) * 0.24;
-                col += float3(0.08, 0.55, 0.95) * hGlow;
+                float hGlow = exp(-abs(d.y) * 8.5) * 0.22;
+                col += float3(0.08, 0.52, 0.96) * hGlow;
 
-                if (d.y > 0.05)
+                if (d.y > 0.06)
                 {
-                    float3 scaled = d * 110.0;
+                    float3 scaled = d * 125.0;
                     float3 cell = floor(scaled);
                     float3 local = frac(scaled) - 0.5;
                     float rnd = hash31(cell);
-                    if (rnd > 0.986)
+                    if (rnd > 0.988)
                     {
                         float dist = length(local);
-                        float pinpoint = smoothstep(0.22, 0.04, dist) * smoothstep(0.986, 0.998, rnd);
-                        col += float3(0.75, 0.92, 1.0) * pinpoint * smoothstep(0.05, 0.25, d.y) * 0.95;
+                        float pinpoint = smoothstep(0.18, 0.03, dist) * smoothstep(0.988, 0.998, rnd);
+                        col += float3(0.70, 0.88, 1.0) * pinpoint * smoothstep(0.06, 0.24, d.y) * 0.75;
                     }
                 }
-
                 return fixed4(col, 1.0);
             }
             ENDCG

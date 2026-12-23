@@ -2,14 +2,15 @@ Shader "NeonRush3D/SynthWireframe"
 {
     Properties
     {
-        _FillColor ("Fill Color", Color) = (0.02, 0.04, 0.14, 1)
-        _WireColor ("Wire Color", Color) = (0.08, 0.82, 1.0, 1)
-        _WireWidth ("Wire Width", Float) = 1.45
-        _HaloWidth ("Halo Width", Float) = 4.2
-        _HaloIntensity ("Halo Intensity", Float) = 0.45
-        _FogColor ("Fog Color", Color) = (0.03, 0.11, 0.36, 1)
-        _FogStart ("Fog Start", Float) = 90.0
-        _FogEnd ("Fog End", Float) = 280.0
+        _FillColor ("Fill Color", Color) = (0.012, 0.025, 0.09, 1)
+        _WireColor ("Wire Top Color", Color) = (0.14, 0.84, 1.0, 1)
+        _WireColorBottom ("Wire Bottom Color", Color) = (0.06, 0.44, 0.92, 1)
+        _WireWidth ("Wire Width", Float) = 1.25
+        _HaloWidth ("Halo Width", Float) = 3.4
+        _HaloIntensity ("Halo Intensity", Float) = 0.42
+        _FogColor ("Fog Color", Color) = (0.04, 0.13, 0.42, 1)
+        _FogStart ("Fog Start", Float) = 110.0
+        _FogEnd ("Fog End", Float) = 320.0
     }
     SubShader
     {
@@ -24,29 +25,11 @@ Shader "NeonRush3D/SynthWireframe"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            struct appdata
-            {
-                float4 vertex : POSITION;
-                float4 color : COLOR;
-                float2 uv : TEXCOORD0;
-            };
+            struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 pos : SV_POSITION; float3 bary : TEXCOORD0; float3 worldPos : TEXCOORD1; float heightFade : TEXCOORD2; };
 
-            struct v2f
-            {
-                float4 pos : SV_POSITION;
-                float3 bary : TEXCOORD0;
-                float3 worldPos : TEXCOORD1;
-                float heightFade : TEXCOORD2;
-            };
-
-            fixed4 _FillColor;
-            fixed4 _WireColor;
-            float _WireWidth;
-            float _HaloWidth;
-            float _HaloIntensity;
-            fixed4 _FogColor;
-            float _FogStart;
-            float _FogEnd;
+            fixed4 _FillColor, _WireColor, _WireColorBottom, _FogColor;
+            float _WireWidth, _HaloWidth, _HaloIntensity, _FogStart, _FogEnd;
 
             v2f vert(appdata v)
             {
@@ -68,11 +51,10 @@ Shader "NeonRush3D/SynthWireframe"
                 float3 halo3 = smoothstep(float3(0,0,0), d * _HaloWidth, b);
                 float halo = 1.0 - min(min(halo3.x, halo3.y), halo3.z);
 
+                float3 wireCol = lerp(_WireColorBottom.rgb, _WireColor.rgb, i.heightFade);
                 float3 col = _FillColor.rgb;
-                // Subtle height highlight on wire
-                float3 wireCol = _WireColor.rgb * (0.85 + 0.45 * i.heightFade);
                 col += wireCol * halo * _HaloIntensity;
-                col = lerp(col, wireCol * 1.35 + float3(0.15, 0.12, 0.18), core);
+                col = lerp(col, wireCol * 1.32 + float3(0.10, 0.10, 0.14) * i.heightFade, core);
 
                 float camDist = length(i.worldPos - _WorldSpaceCameraPos);
                 float fog = saturate((camDist - _FogStart) / max(1.0, _FogEnd - _FogStart));
